@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Yarka Climate Chatbot</title>
+<style>
+body {
+    font-family: Arial;
+    background: #eef2f3;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+.chatbox {
+    width: 420px;
+    height: 600px;
+    background: white;
+    border-radius: 15px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 0 15px rgba(0,0,0,0.2);
+}
+.header {
+    background: #2c7a7b;
+    color: white;
+    padding: 15px;
+    text-align: center;
+    border-radius: 15px 15px 0 0;
+}
+.messages {
+    flex: 1;
+    padding: 10px;
+    overflow-y: auto;
+}
+.msg {
+    margin: 8px;
+    padding: 10px;
+    border-radius: 10px;
+    max-width: 80%;
+}
+.user { background: #bee3f8; align-self: flex-end; }
+.bot { background: #e6fffa; align-self: flex-start; }
+
+.input-area {
+    display: flex;
+    padding: 10px;
+    gap: 5px;
+}
+input {
+    flex: 1;
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+button {
+    padding: 8px;
+    border: none;
+    border-radius: 8px;
+    background: #2c7a7b;
+    color: white;
+    cursor: pointer;
+}
+
+.bar {
+    height: 10px;
+    background: #2c7a7b;
+    margin: 3px 0;
+}
+</style>
+</head>
+<body>
+
+<div class="chatbox">
+    <div class="header">🌍 Yarka Climate Memory Bot</div>
+    <div class="messages" id="chat"></div>
+
+    <div class="input-area">
+        <input id="input" placeholder="Ask anything... / اسأل / שאל">
+        <button onclick="send()">Send</button>
+    </div>
+</div>
+
+<script>
+function addMessage(text, type) {
+    const chat = document.getElementById("chat");
+    const msg = document.createElement("div");
+    msg.className = "msg " + type;
+    msg.innerHTML = text;
+    chat.appendChild(msg);
+    chat.scrollTop = chat.scrollHeight;
+}
+
+function typingEffect(text, callback) {
+    let i = 0;
+    let temp = "";
+    const msg = document.createElement("div");
+    msg.className = "msg bot";
+    document.getElementById("chat").appendChild(msg);
+
+    function type() {
+        if (i < text.length) {
+            temp += text.charAt(i);
+            msg.innerHTML = temp;
+            i++;
+            setTimeout(type, 10);
+        } else {
+            if(callback) callback();
+        }
+    }
+    type();
+}
+
+function send() {
+    const input = document.getElementById("input");
+    const text = input.value.toLowerCase();
+    if (!text) return;
+
+    addMessage(input.value, "user");
+    input.value = "";
+
+    let response = "";
+
+    if (text.includes("weather") || text.includes("طقس") || text.includes("מזג")) {
+        response = `
+        <b>🌦 Weather</b><br>
+        🇸🇦 كان الطقس معتدلًا مع أمطار وثلوج أحيانًا، اليوم أصبح أكثر حرارة وأقل مطرًا.<br>
+        🇮🇱 בעבר היה מתון, היום חם יותר ופחות גשם.<br><br>
+
+        <b>📊 Rain Comparison</b><br>
+        Past:<div class="bar" style="width:80%"></div>
+        Now:<div class="bar" style="width:40%"></div><br>
+
+        💡 Plant trees / زراعة أشجار / נטיעת עצים
+        `;
+    }
+
+    else if (text.includes("water") || text.includes("مياه") || text.includes("מים")) {
+        response = `
+        <b>💧 Water</b><br>
+        🇸🇦 كانت الينابيع تجري طوال السنة، اليوم قلت المياه.<br>
+        🇮🇱 בעבר היו יותר מים, היום פחות.<br><br>
+
+        <b>📊 Water Availability</b><br>
+        Past:<div class="bar" style="width:85%"></div>
+        Now:<div class="bar" style="width:35%"></div><br>
+
+        💡 Save water / توفير المياه / חיסכון במים
+        `;
+    }
+
+    else if (text.includes("land") || text.includes("زراعة") || text.includes("קרקע")) {
+        response = `
+        <b>🌱 Land</b><br>
+        🇸🇦 كانت يركا خضراء أكثر، اليوم تقل المساحات الخضراء.<br>
+        🇮🇱 בעבר ירוק יותר, היום פחות.<br><br>
+
+        💡 Plant local plants / زراعة نباتات محلية / נטיעת צמחים מקומיים
+        `;
+    }
+
+    else {
+        response = `
+        🤖 I can answer about:
+        - Weather / الطقس / מזג אוויר
+        - Water / المياه / מים
+        - Land / الأرض / קרקע
+        `;
+    }
+
+    typingEffect(response);
+}
+</script>
+
+</body>
+</html>
